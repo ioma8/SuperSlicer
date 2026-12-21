@@ -1,0 +1,48 @@
+name: C/C++ Debug macos
+
+on:
+  push:
+    branches:
+      - debug_macos
+
+permissions:
+  contents: read
+
+jobs:
+  build_dep:
+    runs-on: macos-15-intel
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+    - uses: ./.github/actions/macos-deps
+      with:
+        debug: 'true'
+
+  build:
+    runs-on: macos-15-intel
+    needs: build_dep
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+    - uses: ./.github/actions/macos-deps
+      with:
+        debug: 'true'
+        restore-only: 'true'
+    - name: build slicer
+      run: ./BuildMacOS.sh -bsiv
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: debug_${{ github.event.repository.name }}-macOS-intel.tgz
+        path: build/${{ github.event.repository.name }}-macOS-intel.tgz
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: debug_${{ github.event.repository.name }}-macOS-intel.dmg
+        path: build/${{ github.event.repository.name }}-macOS-intel.dmg

@@ -1,0 +1,50 @@
+name: C/C++ Nightly arm macos
+
+on:
+  push:
+    branches:
+      - Nigthly
+      - nightly_dev
+      - nightly_master
+      - nightly_macos
+      - nightly_2.7.63
+      - debug_macos
+
+permissions:
+  contents: read
+
+jobs:
+  build_dep:
+    runs-on: macos-15
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+    - uses: ./.github/actions/macos-deps
+
+  build:
+    runs-on: macos-15
+    needs: build_dep
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+    - uses: ./.github/actions/macos-deps
+      with:
+        restore-only: 'true'
+    - name: build slicer
+      run: ./BuildMacOS.sh -asiv
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: nightly_${{ github.event.repository.name }}-macOS-arm.dmg
+        path: build/${{ github.event.repository.name }}-macOS-arm.dmg
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: nightly_${{ github.event.repository.name }}-macOS-arm.tgz
+        path: build/${{ github.event.repository.name }}-macOS-arm.tgz

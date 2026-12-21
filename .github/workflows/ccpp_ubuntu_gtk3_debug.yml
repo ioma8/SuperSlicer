@@ -1,0 +1,36 @@
+name: C/C++ debug ubuntu-GTK3
+
+on:
+  push:
+    branches:
+      - debug_ubuntu
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+
+    runs-on: ubuntu-22.04
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+    - uses: ./.github/actions/linux-deps
+      with:
+        gtk: gtk3
+        debug: 'true'
+    - name: Build slicer, tar and AppImage
+      run: ./BuildLinux.sh -bsiv
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: debug_${{ github.event.repository.name }}-linux-x64-GTK3.tgz
+        path: build/${{ github.event.repository.name }}-linux-x64-GTK3.tgz
+    - name: Upload appimage
+      uses: actions/upload-artifact@v4
+      with:
+        name: debug_${{ github.event.repository.name }}-linux-x64-GTK3.AppImage
+        path: build/${{ github.event.repository.name }}-linux-x64-GTK3.AppImage

@@ -1,0 +1,39 @@
+name: C/C++ Nightly ubuntu-GTK2
+
+on:
+  push:
+    branches:
+      - Nigthly
+      - nightly_dev
+      - nightly_master
+      - nightly_2.7.62
+      - debug_ubuntu
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+
+    runs-on: ubuntu-22.04
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+    - uses: ./.github/actions/linux-deps
+      with:
+        gtk: gtk2
+    - name: Build slicer, tar and AppImage
+      run: ./BuildLinux.sh -gsiv
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: nightly_${{ github.event.repository.name }}-linux-x64-GTK2.tgz
+        path: build/${{ github.event.repository.name }}-linux-x64-GTK2.tgz
+    - name: Upload appimage
+      uses: actions/upload-artifact@v4
+      with:
+        name: nightly_${{ github.event.repository.name }}-linux-x64-GTK2.AppImage
+        path: build/${{ github.event.repository.name }}-linux-x64-GTK2.AppImage
